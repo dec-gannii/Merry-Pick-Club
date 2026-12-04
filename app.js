@@ -24,9 +24,11 @@ const members=['쟈니','태용','유타','도영','재현','정우','해찬'];
 const players = ['가은','문경','민지','민서'];
 const cardColors = ['#842536','#AB4651','#194C39','#38654D','#E8B8B6','#BBCDA8','#F1DAA4'];
 let draw;
+const bingoArtists = ['NCT 127','NCT DREAM','태연','인피니트','2NE1','도영','에스파','레드벨벳','블랙핑크'];
+const bingoArt = svg(`<g transform="rotate(-8 155 90)"><rect x="94" y="18" width="121" height="145" rx="5" fill="${cream}"/>${type(155,49,'Bingo!',26,red)}<path d="M105 57h100v100H105z M125 57v100m20-100v100m20-100v100m20-100v100M105 77h100m-100 20h100m-100 20h100m-100 20h100" stroke="${green}" fill="none"/>${[0,1,2,3,4].map(i=>star(115+i*20,67+i*20,7,red)).join('')}</g>${star(63,74,12,cream)}${star(250,110,16,cream)}`);
 function home() {
   app.innerHTML = `<section class="hero"><h1>Merry <span>Pick Club</span></h1>${ornament}</section>
-    <div class="games">${ticket('balance','This or That',balanceArt)}${ticket('draw','Lucky Card Pack',drawArt)}</div>`;
+    <div class="games">${ticket('balance','This or That',balanceArt)}${ticket('draw','Lucky Card Pack',drawArt)}${ticket('bingo','B-side Track BINGO',bingoArt)}</div>`;
 }
 function ticket(id,title,art) {
   return `<button class="ticket" onclick="start('${id}')"><div class="art ${id==='draw'?'green':''}">${art}</div><div class="ticketbody"><span class="go" aria-hidden="true">▶</span><h2>${title}</h2></div></button>`;
@@ -38,6 +40,7 @@ function panel(title,body) {
 }
 const button=(label,fn,alt=false)=>`<button class="btn ${alt?'alt':''}" onclick="${fn}">${label}</button>`;
 function start(game) {
+  if(game==='bingo') { newBingo(); return; }
   if(game==='balance') { showTopic(0); return; }
   draw={player:1,results:[],picks:[],target:0};
   packShop();
@@ -58,3 +61,12 @@ function advancePack(){if(++draw.index<draw.picks.length){card(false);return}dra
 function receipt(r,i){return `<div class="score"><b>${players[i]}</b> · 최애 ${members[r.target]} ${r.ms.filter(m=>m===r.target).length}장<br>${r.ms.map(m=>members[m]).join(' · ')}</div>`}
 function nextPlayer(){draw.player++;packShop()}
 home();
+
+function newBingo(previous) {
+  const pool = bingoArtists.filter(artist => artist !== previous);
+  const artist = pool[Math.floor(Math.random()*pool.length)];
+  panel('B-side Track BINGO', `<div class="center"><h2 class="artist">${artist}</h2>
+    <aside class="bingo-notice" aria-labelledby="notice-title"><h3 id="notice-title" lang="en">Notice</h3><p>5×5 빙고 · 곡명 검색 가능</p></aside>
+    <button class="btn" id="changeArtist">주제 다시 뽑기</button></div>`);
+  document.querySelector('#changeArtist').onclick = () => newBingo(artist);
+}
